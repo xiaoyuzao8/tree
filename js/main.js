@@ -10,7 +10,8 @@ const params = {
     treeRadius: 5,
     particleSize: 0.12, // 稍微调大一点，增加发光感
     rotationSpeed: 0.001, // 慢一点
-    rippleColor: '#ffb6c1'
+    rippleColor: '#ffb6c1',
+    titleText: 'To lje' // 默认文字
 };
 
 init();
@@ -120,7 +121,7 @@ function createTextParticles() {
     ctx.textBaseline = 'middle';
     
     // 绘制文字
-    ctx.fillText("To wyw", 50, 100);
+    ctx.fillText(params.titleText, 50, 100);
     ctx.font = 'italic 40px "Times New Roman", serif';
     ctx.fillText("Merry Christmas", 50, 180);
 
@@ -482,6 +483,28 @@ function initGUI() {
     gui.addColor(params, 'rippleColor').onChange((val) => {
         if(rippleMesh) rippleMesh.material.uniforms.uColor.value.set(val);
     });
+
+    // 添加受密码保护的文字修改功能
+    const textFolder = gui.addFolder('Text Settings');
+    const textParams = {
+        newText: params.titleText,
+        password: '',
+        applyChange: function() {
+            if (this.password === '7970') {
+                params.titleText = this.newText;
+                createTextParticles();
+                alert('修改成功！');
+                this.password = ''; // 清空密码
+            } else {
+                alert('密码错误！无法修改文字。');
+            }
+        }
+    };
+    
+    textFolder.add(textParams, 'newText').name('New Title');
+    textFolder.add(textParams, 'password').name('Password'); // 简单的文本框，dat.gui默认不支持type="password"
+    textFolder.add(textParams, 'applyChange').name('Apply Change');
+    textFolder.open();
 }
 
 function onWindowResize() {
